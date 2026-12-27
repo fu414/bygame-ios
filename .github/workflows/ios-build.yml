@@ -1,0 +1,156 @@
+name: iOS Build (Cocos Creator 2.4.13 / HLClient-mobile)
+
+on:
+  workflow_dispatch:
+    inputs:
+      method:
+        description: "导出方式 (ad-hoc / app-store / development / enterprise)"
+        required: false
+        default: "ad-hoc"
+      bundle_id:
+        description: "CFBundleIdentifier（需与描述文件一致）"
+        required: false
+        default: "com.bqkj.byyl"
+  push:
+    branches: [ main ]
+    paths-ignore: [ "*.md", ".github/**" ]
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-ios:
+    # macos-13 = Intel x86_64 模拟器全；macos-14 = Apple Silicon，真机 arm64 构建均可
+    runs-on: macos-14
+    timeout-minutes: 120
+    env:
+      SCHEME: HLClient-mobile
+      WORKSPACE: frameworks/runtime-src/proj.ios_mac/HLClient.xcworkspace
+      ARCHIVE_PATH: build/ios/archive/HLClient-mobile.xcarchive
+      EXPORT_PATH: build/ios/ipa
+      # 以下 secrets 在仓库 Settings → Secrets and variables → Actions 里配置：
+      #   BUILD_CERTIFICATE_BASE64   : 导出的 Apple 签名证书 .p12 的 base64（一行：base64 -i cert.p12 | tr -d '\n'）
+      #   P12_PASSWORD               : 导出 .p12 时设的密码
+      #   PROVISIONING_PROFILE_BASE64: 描述文件 .mobileprovision 的 base64
+      #   PROFILE_SPECIFIER          : 描述文件名称（不是 UUID，是 Provisioning Profiles 里显示的名字）
+      #   TEAM_ID                    : Apple 开发者 Team ID（现有工程模板里是 DF5A9286DA，按你的改）
+      #   CODE_SIGN_IDENTITY         : 默认 Apple Distribution（开发证书用 iPhone Developer）
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Select Xcode
+        run: |
+          ls -1 /Applications | grep -i '^Xcode' || true
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)/Contents/Developer"
+          xcodebuild -version
+
+      - name: Show repo layout
+        run: |
+          pwd; ls -la
+          ls -la frameworks/runtime-src/proj.ios_mac | head -30
+          test -f "$WORKSPACE" || { echo "缺少 $WORKSPACE"; exit 1; }
+
+      - name: Import signing certificate & provisioning profile
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN=build.keychain
+          echo "$BUILD_CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/build_cert.p12"
+          echo "$PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/build_pp.mobileprovision"
+          security create-keychain -p "${KEYCHAIN_PASSWORD:-ci-pass}" "$KEYCHAIN"
+          security default-keychain -s "$KEYCHAIN"
+          security unlock-keychain -p "${KEYCHAIN_PASSWORD:-ci-pass}" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          security import "$RUNNER_TEMP/build_cert.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -A -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${KEYCHAIN_PASSWORD:-ci-pass}" "$KEYCHAIN"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RUNNER_TEMP/build_pp.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/ci.mobileprovision"
+          # 打印描述文件名与 UUID，便于核对 PROFILE_SPECIFIER
+          security cms -D -i "$HOME/Library/MobileDevice/Provisioning Profiles/ci.mobileprovision" > "$RUNNER_TEMP/pp.plist"
+          /usr/libexec/PlistBuddy -c "Print :Name" "$RUNNER_TEMP/pp.plist" || true
+          /usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/pp.plist" || true
+
+      - name: Pods (only if not vendored)
+        run: |
+          set -euo pipefail
+          if [ ! -d frameworks/runtime-src/proj.ios_mac/Pods ]; then
+            cd frameworks/runtime-src/proj.ios_mac
+            gem install cocoapods --no-document || true
+            pod install --repo-update || pod install
+          else
+            echo "Pods 已随仓库提交，跳过 pod install"
+            ls frameworks/runtime-src/proj.ios_mac/Pods | head
+          fi
+
+      - name: Archive
+        env:
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
+          CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
+          BUNDLE_ID: ${{ inputs.bundle_id || 'com.bqkj.byyl' }}
+        run: |
+          set -euo pipefail
+          IDENTITY="${CODE_SIGN_IDENTITY:-Apple Distribution}"
+          mkdir -p "$(dirname "$ARCHIVE_PATH")"
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+            -archivePath "$ARCHIVE_PATH" clean archive \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="$IDENTITY" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_SPECIFIER" \
+            | tee build/ios-archive.log
+
+      - name: Export IPA
+        env:
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
+          CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
+          BUNDLE_ID: ${{ inputs.bundle_id || 'com.bqkj.byyl' }}
+          METHOD: ${{ inputs.method || 'ad-hoc' }}
+        run: |
+          set -euo pipefail
+          IDENTITY="${CODE_SIGN_IDENTITY:-Apple Distribution}"
+          cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>$METHOD</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>$IDENTITY</string>
+            <key>provisioningProfiles</key>
+            <dict><key>$BUNDLE_ID</key><string>$PROFILE_SPECIFIER</string></dict>
+            <key>compileBitcode</key><false/>
+            <key>stripSwiftSymbols</key><true/>
+            <key>uploadSymbols</key><false/>
+          </dict>
+          </plist>
+          EOF
+          mkdir -p "$EXPORT_PATH"
+          xcodebuild -exportArchive -archivePath "$ARCHIVE_PATH" -exportPath "$EXPORT_PATH" \
+            -exportOptionsPlist build/ExportOptions.plist | tee build/ios-export.log
+          ls -la "$EXPORT_PATH"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HLClient-mobile-ipa-${{ github.run_number }}
+          path: |
+            build/ios/ipa/*.ipa
+            build/ios/ipa/*.app
+            build/ios-archive.log
+            build/ios-export.log
+          if-no-files-found: error
+          retention-days: 14

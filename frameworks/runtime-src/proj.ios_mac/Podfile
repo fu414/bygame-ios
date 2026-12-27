@@ -1,0 +1,6 @@
+source 'https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git'
+target 'HLClient-mobile' do
+platform :ios,'9.0'
+pod 'WechatOpenSDK'
+pod 'AMapLocation'
+end
