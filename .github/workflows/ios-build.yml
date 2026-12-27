@@ -23,7 +23,7 @@ jobs:
   build-ios:
     # macos-15 = Apple Silicon (arm64) 容量紧张；改用 macos-15-intel（x64）更稳定，-sdk iphoneos 仍可编 arm64 真机
     runs-on: macos-15-intel
-    timeout-minutes: 120
+    timeout-minutes: 300
     env:
       SCHEME: HLClient-mobile
       WORKSPACE: frameworks/runtime-src/proj.ios_mac/HLClient.xcworkspace
