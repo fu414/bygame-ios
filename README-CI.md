@@ -52,7 +52,7 @@ Actions → 该次 run → 页面底部 **Artifacts** → 下载 `HLClient-mobil
 
 ## 5. 注意与排错
 
-- macOS runner 规格：`macos-15`（Apple Silicon，Xcode 16 系列），免费额度私有仓库 2000 分钟/月；单次 120 分钟超时已设。
+- macOS runner 规格：`macos-15-intel`（Intel，Xcode 16 系列，避开 arm64 runner 排队），免费额度私有仓库 2000 分钟/月；单次 120 分钟超时已设。
 - 报 `No signing certificate "iOS Distribution" found` → `CODE_SIGN_IDENTITY` 与 p12 里的证书名称不一致，用 `security find-identity -v -p codesigning` 看准确名字。
 - 报 `Provisioning profile "xxx" doesn't include signing certificate` → 描述文件没包含这张证书，回 Apple 后台重生成描述文件。
 - 报 `The app ID "com.tencent.xin.97Y7AXZY6P" cannot be registered` / `doesn't match the provisioning profile` → 触发时 `bundle_id` 改成描述文件里的那个，或重新生成描述文件。
