@@ -120,6 +120,15 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="$PROFILE_SPECIFIER" \
             | tee build/ios-archive.log
 
+      - name: Show compile errors
+        if: always()
+        run: |
+          if [ -f build/ios-archive.log ]; then
+            echo "===== ERROR LINES ====="
+            grep -nE "error:|fatal error:|BUILD FAILED|The following build commands failed" build/ios-archive.log | head -100 || true
+            echo "===== END ERROR LINES ====="
+          fi
+
       - name: Export IPA
         env:
           TEAM_ID: ${{ secrets.TEAM_ID }}
@@ -153,6 +162,7 @@ jobs:
           ls -la "$EXPORT_PATH"
 
       - name: Upload IPA artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: HLClient-mobile-ipa-${{ github.run_number }}
@@ -161,5 +171,5 @@ jobs:
             build/ios/ipa/*.app
             build/ios-archive.log
             build/ios-export.log
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
