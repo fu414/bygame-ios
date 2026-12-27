@@ -25,7 +25,7 @@ frameworks/
 
 | 项 | 值 |
 |---|---|
-| CFBundleIdentifier | `com.bqkj.byyl` |
+| CFBundleIdentifier | `com.tencent.xin.97Y7AXZY6P` |
 | CFBundleDisplayName | 百游 |
 | 版本 | CFBundleShortVersionString 1.0.0 / CFBundleVersion 1.1 |
 | 最低系统 | IPHONEOS_DEPLOYMENT_TARGET 10.0（Podfile platform :ios,'9.0'） |
@@ -79,7 +79,7 @@ TEAM_ID=你的TeamID CODE_SIGN_IDENTITY="Apple Distribution" PROFILE_SPECIFIER="
 ### 方式 2：Xcode 图形界面
 
 1. 打开 `frameworks/runtime-src/proj.ios_mac/HLClient.xcworkspace`
-2. 选 scheme `HLClient-mobile`，Signing & Capabilities 里选你的 Team（Automatically manage signing），Bundle Identifier 保持 `com.bqkj.byyl` 或改成你自己的。
+2. 选 scheme `HLClient-mobile`，Signing & Capabilities 里选你的 Team（Automatically manage signing），Bundle Identifier 保持 `com.tencent.xin.97Y7AXZY6P` 或改成你自己的。
 3. Product → Archive → Distribute App → Ad Hoc / App Store Connect → Export 得到 `.ipa`。
 
 ### 方式 3：纯命令行（自己控制参数）

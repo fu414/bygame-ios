@@ -33,14 +33,14 @@ git push -u origin main
 | `CODE_SIGN_IDENTITY` | `Apple Distribution`（App Store/ad-hoc/enterprise）或 `iPhone Distribution` / `iPhone Developer`（development） | 钥匙串里的证书名称 |
 | `KEYCHAIN_PASSWORD` | 随便一个临时密码（导入证书的临时 keychain 用） | 自定 |
 
-描述文件必须：App ID = `com.bqkj.byyl`（或你想用的 Bundle ID，触发时在 `bundle_id` 输入框填同一个），类型与导出方式匹配（ad-hoc 需把测试机 UDID 加进设备列表；App Store 用 App Store 型描述文件）。
+描述文件必须：App ID = `com.tencent.xin.97Y7AXZY6P`（或你想用的 Bundle ID，触发时在 `bundle_id` 输入框填同一个），类型与导出方式匹配（ad-hoc 需把测试机 UDID 加进设备列表；App Store 用 App Store 型描述文件）。
 
 ## 3. 触发
 
 GitHub → 你的仓库 → **Actions** → 左侧 `iOS Build (Cocos Creator 2.4.13 / HLClient-mobile)` → **Run workflow**：
 
 - `method`：`ad-hoc`（默认）/ `app-store` / `development` / `enterprise`
-- `bundle_id`：默认 `com.bqkj.byyl`
+- `bundle_id`：默认 `com.tencent.xin.97Y7AXZY6P`
 
 也可以 push 到 `main`（改动不在 .md / .github 下时）自动触发。一次构建约 10–25 分钟（依赖 runner 缓存与 Pods；Pods 已随仓库提交，正常情况下不跑 `pod install`）。
 
@@ -55,7 +55,7 @@ Actions → 该次 run → 页面底部 **Artifacts** → 下载 `HLClient-mobil
 - macOS runner 规格：`macos-14`（Apple Silicon，Xcode 15），免费额度私有仓库 2000 分钟/月；单次 120 分钟超时已设。
 - 报 `No signing certificate "iOS Distribution" found` → `CODE_SIGN_IDENTITY` 与 p12 里的证书名称不一致，用 `security find-identity -v -p codesigning` 看准确名字。
 - 报 `Provisioning profile "xxx" doesn't include signing certificate` → 描述文件没包含这张证书，回 Apple 后台重生成描述文件。
-- 报 `The app ID "com.bqkj.byyl" cannot be registered` / `doesn't match the provisioning profile` → 触发时 `bundle_id` 改成描述文件里的那个，或重新生成描述文件。
+- 报 `The app ID "com.tencent.xin.97Y7AXZY6P" cannot be registered` / `doesn't match the provisioning profile` → 触发时 `bundle_id` 改成描述文件里的那个，或重新生成描述文件。
 - 报架构错误（arm64/x86_64）→ 确认 workflow 用 `-sdk iphoneos`（已设），没误选模拟器。
 - 需要重装 Pods 时（比如你改了 Podfile）：workflow 里 Pods 目录存在就跳过 `pod install`，可删掉仓库里的 `frameworks/runtime-src/proj.ios_mac/Pods` 再触发，或在本机 Mac 上 `pod install` 后提交。
 - 上架审核注意：ATS 的 `NSAllowsArbitraryLoads=true` 与 Creator 的 JS 热更新需自行评估（见 `README-ios.md`）。

@@ -10,7 +10,7 @@ on:
       bundle_id:
         description: "CFBundleIdentifier（需与描述文件一致）"
         required: false
-        default: "com.bqkj.byyl"
+        default: "com.tencent.xin.97Y7AXZY6P"
   push:
     branches: [ main ]
     paths-ignore: [ "*.md", ".github/**" ]
@@ -97,7 +97,7 @@ jobs:
           TEAM_ID: ${{ secrets.TEAM_ID }}
           PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
           CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
-          BUNDLE_ID: ${{ inputs.bundle_id || 'com.bqkj.byyl' }}
+          BUNDLE_ID: ${{ inputs.bundle_id || 'com.tencent.xin.97Y7AXZY6P' }}
         run: |
           set -euo pipefail
           IDENTITY="${CODE_SIGN_IDENTITY:-Apple Distribution}"
@@ -116,7 +116,7 @@ jobs:
           TEAM_ID: ${{ secrets.TEAM_ID }}
           PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
           CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
-          BUNDLE_ID: ${{ inputs.bundle_id || 'com.bqkj.byyl' }}
+          BUNDLE_ID: ${{ inputs.bundle_id || 'com.tencent.xin.97Y7AXZY6P' }}
           METHOD: ${{ inputs.method || 'ad-hoc' }}
         run: |
           set -euo pipefail
