@@ -52,7 +52,7 @@ jobs:
         run: |
           pwd; ls -la
           ls -la frameworks/runtime-src/proj.ios_mac | head -30
-          test -f "$WORKSPACE" || { echo "缺少 $WORKSPACE"; exit 1; }
+          test -d "$WORKSPACE" || { echo "缺少 $WORKSPACE"; exit 1; }
 
       - name: Import signing certificate & provisioning profile
         env:
