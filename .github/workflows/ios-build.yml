@@ -61,6 +61,7 @@ jobs:
           PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
           TEAM_ID: ${{ secrets.TEAM_ID }}
+          PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
         run: |
           set -euo pipefail
           KEYCHAIN=build.keychain
@@ -74,11 +75,19 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${KEYCHAIN_PASSWORD:-ci-pass}" "$KEYCHAIN"
           security find-identity -v -p codesigning "$KEYCHAIN"
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
           cp "$RUNNER_TEMP/build_pp.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/ci.mobileprovision"
+          cp "$RUNNER_TEMP/build_pp.mobileprovision" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/ci.mobileprovision"
           # 打印描述文件名与 UUID，便于核对 PROFILE_SPECIFIER
-          security cms -D -i "$HOME/Library/MobileDevice/Provisioning Profiles/ci.mobileprovision" > "$RUNNER_TEMP/pp.plist"
-          /usr/libexec/PlistBuddy -c "Print :Name" "$RUNNER_TEMP/pp.plist" || true
-          /usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/pp.plist" || true
+          security cms -D -i "$RUNNER_TEMP/build_pp.mobileprovision" > "$RUNNER_TEMP/pp.plist"
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$RUNNER_TEMP/pp.plist")
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/pp.plist")
+          echo "Installed profile Name=[$PROFILE_NAME] UUID=[$PROFILE_UUID]"
+          if [ "$PROFILE_NAME" != "${PROFILE_SPECIFIER:-}" ]; then
+            echo "ERROR: PROFILE_SPECIFIER secret does not match profile Name"
+            echo "profile Name length=${#PROFILE_NAME}; secret length=${#PROFILE_SPECIFIER}"
+            exit 1
+          fi
 
       - name: Pods (only if not vendored)
         run: |
