@@ -227,7 +227,7 @@ namespace se {
          *  ref https://github.com/flutter/engine/pull/22377
          */
         bool jitSupported() {
-            #if CC_IOS_FORCE_DISABLE_JIT
+            #if 1 || CC_IOS_FORCE_DISABLE_JIT // 2026-12-28: iOS 16.6.1 release 下 V8 JIT 代码页执行 SIGBUS，强制 --jitless
             return false;
             #elif TARGET_CPU_X86 || TARGET_CPU_X86_64
             return true;

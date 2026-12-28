@@ -131,6 +131,16 @@ jobs:
             echo "===== END ERROR LINES ====="
           fi
 
+      - name: Package dSYM
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d "$ARCHIVE_PATH/dSYMs" ]; then
+            mkdir -p build/ios
+            ditto -c -k --sequesterRsrc --keepParent "$ARCHIVE_PATH/dSYMs" build/ios/ios-dsyms.zip
+            ls -l build/ios/ios-dsyms.zip
+          fi
+
       - name: Export IPA
         env:
           TEAM_ID: ${{ secrets.TEAM_ID }}
@@ -173,5 +183,6 @@ jobs:
             build/ios/ipa/*.app
             build/ios-archive.log
             build/ios-export.log
+            build/ios/ios-dsyms.zip
           if-no-files-found: warn
           retention-days: 14
