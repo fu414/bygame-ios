@@ -56,7 +56,7 @@ cat > "$EXP_OPTS" <<EOF
   <string>$CODE_SIGN_IDENTITY</string>
   <key>provisioningProfiles</key>
   <dict>
-    <key>com.tencent.xin.97Y7AXZY6P</key>
+    <key>xinlianzhongyu.game.mtkj1</key>
     <string>$PROFILE_SPECIFIER</string>
   </dict>
   <key>compileBitcode</key>

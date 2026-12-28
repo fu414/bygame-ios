@@ -28,7 +28,7 @@ static WeChatUtil* instance=nil;
 +(void)wxInit:(NSString *)appKey{
     //微信初始化注册信息
 //    NSLog(@"微信初始化%@",appKey);
-    NSString *tempKey=@"wx765087f9dcfc5f6f";
+    NSString *tempKey=@"wxc8d569286e86e69b";
     [WXApi registerApp:tempKey universalLink:@"https://open.weixin.qq.com"];
 }
 
@@ -36,8 +36,8 @@ static WeChatUtil* instance=nil;
     //构造SendAuthReq结构体
     SendAuthReq *req = [[[SendAuthReq alloc] init] autorelease];
     req.scope = @"snsapi_userinfo";
-    req.state=@"wx765087f9dcfc5f6f";
-    req.openID=@"wx765087f9dcfc5f6f";
+    req.state=@"wxc8d569286e86e69b";
+    req.openID=@"wxc8d569286e86e69b";
     //第三方向微信终端发送一个SendAuthReq消息结构，会切到微信终端程序界面。
     [WXApi sendReq:req completion:^(BOOL success) {
 //        NSLog(@"登录请求");

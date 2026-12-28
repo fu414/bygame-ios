@@ -25,14 +25,14 @@ frameworks/
 
 | 项 | 值 |
 |---|---|
-| CFBundleIdentifier | `com.tencent.xin.97Y7AXZY6P` |
+| CFBundleIdentifier | `xinlianzhongyu.game.mtkj1` |
 | CFBundleDisplayName | 百游 |
 | 版本 | CFBundleShortVersionString 1.0.0 / CFBundleVersion 1.1 |
 | 最低系统 | IPHONEOS_DEPLOYMENT_TARGET 10.0（Podfile platform :ios,'9.0'） |
 | 方向 | 只横屏（LandscapeLeft / LandscapeRight），UIRequiresFullScreen=true |
 | ATS | Info.plist 已写 `NSAppTransportSecurity → NSAllowsArbitraryLoads = true`，可直接访问 `http://106.13.30.105:13200`、`ws://106.13.30.105:12200`、`http://106.13.30.105:14224` |
-| 定位权限 | `NSLocationWhenInUse/Always(AndWhenInUse)/AlwaysUsageDescription` 已写；UIBackgroundModes 含 location；高德 key 在 `ios/AppController.mm`（`[AMapServices sharedServices].apiKey=@"04b6f904577d7c862f210dff3626f4fa"`） |
-| 微信 | `Pods/WechatOpenSDK 2.0.4`（已 pod install 好，在 Pods/ 内）；Info.plist URL scheme `wx765087f9dcfc5f6f` |
+| 定位权限 | `NSLocationWhenInUse/Always(AndWhenInUse)/AlwaysUsageDescription` 已写；UIBackgroundModes 含 location；高德 key 在 `ios/AppController.mm`（`[AMapServices sharedServices].apiKey=@"08d253f4998a7bcf3834e09e352c02ee"`） |
+| 微信 | `Pods/WechatOpenSDK 2.0.4`（已 pod install 好，在 Pods/ 内）；Info.plist URL scheme `wxc8d569286e86e69b` |
 | 内购 | `IAPUtil.mm` / `IAPManager.m` + StoreKit 保留（JS：`assets/src/utils/NativeUtil.js` 的 `appleOrder/requestProductInfo/restoreBuyProduct` 调用 `IAPUtil`） |
 | 签名（模板原值，需按你的证书改） | `CODE_SIGN_IDENTITY = "iPhone Developer"`，`DEVELOPMENT_TEAM = DF5A9286DA`，`CODE_SIGN_ENTITLEMENTS = HLClient-mobile.entitlements`（含 apple sign in） |
 
@@ -79,7 +79,7 @@ TEAM_ID=你的TeamID CODE_SIGN_IDENTITY="Apple Distribution" PROFILE_SPECIFIER="
 ### 方式 2：Xcode 图形界面
 
 1. 打开 `frameworks/runtime-src/proj.ios_mac/HLClient.xcworkspace`
-2. 选 scheme `HLClient-mobile`，Signing & Capabilities 里选你的 Team（Automatically manage signing），Bundle Identifier 保持 `com.tencent.xin.97Y7AXZY6P` 或改成你自己的。
+2. 选 scheme `HLClient-mobile`，Signing & Capabilities 里选你的 Team（Automatically manage signing），Bundle Identifier 保持 `xinlianzhongyu.game.mtkj1` 或改成你自己的。
 3. Product → Archive → Distribute App → Ad Hoc / App Store Connect → Export 得到 `.ipa`。
 
 ### 方式 3：纯命令行（自己控制参数）

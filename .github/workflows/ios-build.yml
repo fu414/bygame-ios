@@ -10,7 +10,7 @@ on:
       bundle_id:
         description: "CFBundleIdentifier（需与描述文件一致）"
         required: false
-        default: "com.tencent.xin.97Y7AXZY6P"
+        default: "xinlianzhongyu.game.mtkj1"
   push:
     branches: [ main ]
     paths-ignore: [ "*.md", ".github/**" ]
@@ -108,7 +108,7 @@ jobs:
           TEAM_ID: ${{ secrets.TEAM_ID }}
           PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
           CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
-          BUNDLE_ID: ${{ inputs.bundle_id || 'com.tencent.xin.97Y7AXZY6P' }}
+          BUNDLE_ID: ${{ inputs.bundle_id || 'xinlianzhongyu.game.mtkj1' }}
         run: |
           set -euo pipefail
           IDENTITY="${CODE_SIGN_IDENTITY:-Apple Distribution}"
@@ -146,7 +146,7 @@ jobs:
           TEAM_ID: ${{ secrets.TEAM_ID }}
           PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
           CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
-          BUNDLE_ID: ${{ inputs.bundle_id || 'com.tencent.xin.97Y7AXZY6P' }}
+          BUNDLE_ID: ${{ inputs.bundle_id || 'xinlianzhongyu.game.mtkj1' }}
           METHOD: ${{ inputs.method || 'ad-hoc' }}
         run: |
           set -euo pipefail

@@ -108,7 +108,7 @@ static NSString *clipValueY=@"100";
     //高德地图
     [AMapLocationManager updatePrivacyAgree:AMapPrivacyAgreeStatusDidAgree];
     [AMapLocationManager updatePrivacyShow:AMapPrivacyShowStatusDidShow privacyInfo:AMapPrivacyInfoStatusDidContain];
-    [AMapServices sharedServices].apiKey=@"04b6f904577d7c862f210dff3626f4fa";
+    [AMapServices sharedServices].apiKey=@"08d253f4998a7bcf3834e09e352c02ee";
     [self configLocationManager];
 
     return YES;
@@ -156,7 +156,7 @@ static NSString *clipValueY=@"100";
 
 - (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
     NSArray * array = [url.absoluteString componentsSeparatedByString:@"://"];
-    if (array.count > 0 && [array.firstObject isEqualToString:@"wx765087f9dcfc5f6f"]){
+    if (array.count > 0 && [array.firstObject isEqualToString:@"wxc8d569286e86e69b"]){
         return [WXApi handleOpenURL:url delegate:[WeChatUtil wechatDelegateSystem]];
     }
 //    if (array.count > 0 && [array.firstObject isEqualToString:@"qiankun"]){
@@ -178,7 +178,7 @@ static NSString *clipValueY=@"100";
 
 - (BOOL)application:(UIApplication *)application handleOpenURL:(NSURL *)url {
     NSArray * array = [url.absoluteString componentsSeparatedByString:@"://"];
-    if (array.count > 0 && [array.firstObject isEqualToString:@"wx765087f9dcfc5f6f"]){
+    if (array.count > 0 && [array.firstObject isEqualToString:@"wxc8d569286e86e69b"]){
         return [WXApi handleOpenURL:url delegate:[WeChatUtil wechatDelegateSystem]];
     }
 //    if (array.count > 0 && [array.firstObject isEqualToString:@"qiankun"]){
@@ -201,7 +201,7 @@ static NSString *clipValueY=@"100";
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url sourceApplication:(NSString *)sourceApplication annotation:(id)annotation {
     //处理通过openInstall URL scheme唤起App的数据
     NSArray * array = [url.absoluteString componentsSeparatedByString:@"://"];
-    if (array.count > 0 && [array.firstObject isEqualToString:@"wx765087f9dcfc5f6f"]){
+    if (array.count > 0 && [array.firstObject isEqualToString:@"wxc8d569286e86e69b"]){
         return [WXApi handleOpenURL:url delegate:[WeChatUtil wechatDelegateSystem]];
     }
 //    if (array.count > 0 && [array.firstObject isEqualToString:@"qiankun"]){

@@ -9,7 +9,7 @@
     <key>CFBundleExecutable</key>
     <string>${EXECUTABLE_NAME}</string>
     <key>CFBundleIdentifier</key>
-    <string>com.tencent.xin.97Y7AXZY6P</string>
+    <string>xinlianzhongyu.game.mtkj1</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -29,7 +29,7 @@
         <string>weixin</string>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>wx765087f9dcfc5f6f</string>
+          <string>wxc8d569286e86e69b</string>
         </array>
       </dict>
       <dict>
